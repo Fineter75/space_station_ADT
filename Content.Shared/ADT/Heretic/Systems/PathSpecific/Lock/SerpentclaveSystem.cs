@@ -106,12 +106,12 @@ public sealed partial class SerpentclaveSystem : EntitySystem
         SubscribeLocalEvent<LockTrappedDoorComponent, BeforeDoorClosedEvent>(OnBeforeDoorClosed);
         SubscribeLocalEvent<LockTrappedDoorComponent, DamageDealtEvent>(OnDamageDealt);
         SubscribeLocalEvent<ContainmentFieldThrowEvent>(OnFieldThrow);
-        SubscribeLocalEvent<ProjectileComponent, ProjectileHitEvent>(OnTentacleHit);
+        SubscribeLocalEvent<LockTentacleProjectileComponent, ProjectileHitEvent>(OnTentacleHit);
         SubscribeLocalEvent<SerpentclaveComponent, AfterInteractEvent>(OnAfterInteract);
         SubscribeLocalEvent<SerpentclaveComponent, SerpentclaveDoAfterEvent>(OnDoAfter);
     }
 
-    private void OnTentacleHit(Entity<ProjectileComponent> ent, ref ProjectileHitEvent args)
+    private void OnTentacleHit(Entity<LockTentacleProjectileComponent> ent, ref ProjectileHitEvent args)
     {
         if (args.Shooter is not { } shooter || !TryComp<LockTrappedDoorComponent>(shooter, out var trap))
             return;
@@ -243,6 +243,7 @@ public sealed partial class SerpentclaveSystem : EntitySystem
         Dirty(ent);
 
         var proj = SpawnAtPosition(ent.Comp.ProjectileProto, Transform(ent).Coordinates);
+        EnsureComp<LockTentacleProjectileComponent>(proj);
         var beam = EnsureComp<ComplexJointVisualsComponent>(proj);
         beam.Data[GetNetEntity(ent)] = new ComplexJointVisualsData(TentacleJointId, ent.Comp.JointSprite);
         Dirty(proj, beam);

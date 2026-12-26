@@ -57,3 +57,6 @@ public sealed partial class LockTrappedDoorComponent : Component
     public SpriteSpecifier JointSprite =
         new SpriteSpecifier.Rsi(new ResPath("ADT/Heretic/Effects/effects.rsi"), "tentacle");
 }
+
+[RegisterComponent, NetworkedComponent]
+public sealed partial class LockTentacleProjectileComponent : Component;
