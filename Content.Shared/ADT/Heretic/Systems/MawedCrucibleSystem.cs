@@ -54,6 +54,8 @@ public sealed class MawedCrucibleSystem : EntitySystem
         var query = EntityQueryEnumerator<MawedCrucibleComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var comp, out var xform))
         {
+            UpdateAlertState((uid, comp), now);
+
             if (!xform.Anchored || comp.CurrentMass >= comp.MaxMass)
             {
                 comp.NextMassGain = now + comp.MassGainTime;
@@ -209,16 +211,27 @@ public sealed class MawedCrucibleSystem : EntitySystem
 
     private void SetMass(Entity<MawedCrucibleComponent> ent, int mass)
     {
-        var wasReady = ent.Comp.CurrentMass >= ent.Comp.MaxMass;
-
         ent.Comp.CurrentMass = Math.Clamp(mass, 0, ent.Comp.MaxMass);
         Dirty(ent);
 
         _appearance.SetData(ent, CrucibleVisuals.Empty, ent.Comp.CurrentMass == 0);
+        UpdateAlertState(ent, _timing.CurTime);
+    }
 
-        var ready = ent.Comp.CurrentMass >= ent.Comp.MaxMass;
-        if (ready != wasReady)
-            UpdateNearbyAlerts(ent, ready);
+    private bool IsReady(MawedCrucibleComponent comp, TimeSpan now)
+        => comp.CurrentMass >= comp.BrewMassCost && now >= comp.NextBrewTime;
+
+    private void UpdateAlertState(Entity<MawedCrucibleComponent> ent, TimeSpan now)
+    {
+        if (_net.IsClient)
+            return;
+
+        var ready = IsReady(ent.Comp, now);
+        if (ready == ent.Comp.AlertReady)
+            return;
+
+        ent.Comp.AlertReady = ready;
+        UpdateNearbyAlerts(ent, ready);
     }
 
     private void UpdateNearbyAlerts(Entity<MawedCrucibleComponent> ent, bool ready)

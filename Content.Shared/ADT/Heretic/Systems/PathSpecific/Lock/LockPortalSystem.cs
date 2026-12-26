@@ -129,7 +129,7 @@ public sealed partial class LockPortalSystem : EntitySystem
             var parent = Transform(ent).ParentUid;
 
             if (HasComp<DoorComponent>(parent) && FindRandomDoor(parent) is { } destination)
-                Teleport(subject, ent, destination.AsNullable(), false);
+                Teleport(subject, ent, destination.AsNullable(), IsDoorOccupied(destination.Owner, null));
             return;
         }
 

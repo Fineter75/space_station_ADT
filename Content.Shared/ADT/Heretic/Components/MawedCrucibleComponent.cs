@@ -46,6 +46,9 @@ public sealed partial class MawedCrucibleComponent : Component
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextMassGain;
 
+    [ViewVariables]
+    public bool AlertReady;
+
     [DataField]
     public ProtoId<TagPrototype> EldritchFlaskTag = "EldritchFlask";
 
